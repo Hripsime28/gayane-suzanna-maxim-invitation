@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Մկրտության հրավիրատոմս</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Georgia,'Noto Serif Armenian','Sylfaen',serif;color:#b8a17d}.opening{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(32px,8vh,80px) 22px 48px;text-align:center}.heart-stage{position:relative;width:min(74vw,420px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;isolation:isolate}
+.heart{display:block;width:100%;height:100%;object-fit:contain;transition:opacity .2s}
+.pieces{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none}
+.piece{position:absolute;left:50%;top:50%;display:block;width:var(--size,clamp(48px,13vw,92px));height:var(--size,clamp(48px,13vw,92px));object-fit:contain;opacity:0;transform-origin:center;filter:drop-shadow(0 4px 8px #8c745328);will-change:transform,opacity;z-index:2}
+.heart-stage.scatter .heart{opacity:0}
+.heart-stage.scatter .piece{animation:scatter 4.1s cubic-bezier(.16,.62,.22,1) var(--delay,0ms) forwards}
+@keyframes scatter{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.35)}8%{opacity:1}52%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.heart-stage.scatter .piece{animation-duration:1.2s}}
+.hint{margin:16px 0 0;color:#b8a17d;font-size:clamp(15px,4vw,19px);letter-spacing:.04em;opacity:.95;transition:opacity .35s,transform .35s}.opening.opened .hint{opacity:0;transform:translateY(-8px)}
+</style>
+</head>
+<body>
+<main class="opening">
+<div class="heart-stage" id="heartStage" role="button" tabindex="0" aria-label="Սեղմիր՝ ծաղիկները ցրելու և հրավիրատոմսը բացելու համար">
+<img class="heart" src="assets/flower-heart.png" alt="Բաց գույնի ծաղիկներից կազմված սրտիկ">
+<div class="pieces" aria-hidden="true"></div>
+</div>
+<p class="hint" id="hint">Սեղմեք այստեղ</p>
+</main>
+<div id="music-player" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px;top:-9999px"></div>
+
+<script>
+const stage=document.getElementById('heartStage');
+const pieces=stage.querySelector('.pieces');
+const blooms=Array.from({length:48},(_,i)=>`assets/blooms/bloom-${String((i%12)+1).padStart(2,'0')}.png`);
+for(let i=0;i<blooms.length;i++){
+ const piece=document.createElement('img');piece.className='piece';piece.src=blooms[i];piece.alt='';
+ const angle=(i/48)*Math.PI*2 + (i%3)*0.12;
+ const distance=150+(i%6)*43;
+ piece.style.setProperty('--dx',Math.cos(angle)*distance+'px');
+ piece.style.setProperty('--dy',Math.sin(angle)*distance+'px');
+ piece.style.setProperty('--rot',((i%2)?1:-1)*(30+(i%9)*13)+'deg');
+ piece.style.setProperty('--size',`${42+(i%5)*12}px`);
+ piece.style.setProperty('--delay',(i%12)*45+'ms');
+ pieces.appendChild(piece);
+}
+let musicStarted=false;
+function startPiano(){
+ if(musicStarted)return;musicStarted=true;
+ const frame=document.createElement('iframe');
+ frame.width='1';frame.height='1';frame.allow='autoplay; encrypted-media';
+ frame.src='https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?autoplay=1&loop=1&playlist=SpJLtQmIv4o&controls=0&playsinline=1';
+ document.getElementById('music-player').appendChild(frame);
+}
+function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'mari-open-next'},'*'),4200);}
+stage.addEventListener('click',openInvite);
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInvite();}});
+
+</script>
+<script>(function(){function send(){parent.postMessage({type:"mari-frame-height",id:"opening",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
+</body>
+</html>

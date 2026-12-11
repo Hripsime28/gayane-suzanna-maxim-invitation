@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Մկրտություն — Մասնակցության հաստատում</title>
+<style>
+:root{--sand:#bca582;--cream:#fbf8f0;--line:#dfd3bf;--ink:#806849;--pale:#eee5d5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#f8f4eb;color:var(--ink)}
+body{font-family:Georgia,"Noto Serif Armenian","DejaVu Serif",serif;padding:clamp(28px,7vw,64px) 16px 54px}
+.page{width:min(100%,720px);margin:0 auto}
+h1{font-size:clamp(2rem,7.5vw,3.35rem);line-height:1.28;font-weight:600;text-align:center;color:var(--sand);margin:0 auto 20px}
+.deadline{font-size:clamp(.95rem,3.5vw,1.1rem);text-align:center;color:#806849;margin:0 auto 30px;letter-spacing:.02em}
+form{position:relative;background:var(--cream);border:1px solid #d8cbb3;padding:clamp(24px,6vw,52px);box-shadow:0 8px 28px #6f56301a}
+form:before{content:"";position:absolute;inset:9px;border:1px solid #e4dac8;pointer-events:none}
+.heart{text-align:center;font-size:2.5rem;line-height:1;color:var(--sand);margin:0 0 30px}
+.field{margin:0 0 28px;padding:0;border:0;min-width:0}
+label,legend{display:block;font-size:clamp(1.05rem,4vw,1.3rem);font-weight:600;margin-bottom:12px;padding:0;color:#806849}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:1.05rem;color:#574633;background:#fffdf8;border:1px solid #dfd3bf;border-radius:0;padding:15px 14px;min-height:52px}
+input[type=text]:focus,input[type=number]:focus{outline:2px solid #bca582;outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border:1px solid var(--line);padding:14px;margin:0;text-align:center;font-size:clamp(.95rem,3.5vw,1.1rem);color:var(--ink);background:#fffdf8;cursor:pointer}
+.choice:has(input:checked){background:var(--pale);color:#574633;border-color:var(--sand);box-shadow:inset 0 0 0 1px var(--sand)}
+.choice input{accent-color:#806849;width:18px;height:18px;flex:none}
+.submit{position:relative;display:block;width:100%;border:1px solid #a99168;background:var(--sand);color:#fffaf1;font-family:inherit;font-size:1.08rem;letter-spacing:.025em;padding:18px 20px;cursor:pointer}
+.submit:disabled{opacity:.65;cursor:default}
+.note{font-size:.95rem;line-height:1.6;text-align:center;margin:0;color:#806849}
+#rsvp-status:not(:empty),noscript .note{margin-top:18px}
+@media(max-width:380px){.choices{grid-template-columns:1fr}h1{font-size:2rem}form{padding:24px 20px}}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Հաստատել<br>մասնակցությունը</h1>
+
+<p class="deadline">Գայանե • Սյուզաննա • Մաքսիմ · 09.01.2027</p>
+<form id="rsvp-form" action="/api/rsvp" method="post">
+<div class="heart" aria-hidden="true">♡</div>
+<div class="field">
+  <label for="full-name">Անուն և ազգանուն</label>
+  <input id="full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+</div>
+<fieldset class="field">
+  <legend>Կմասնակցե՞ք մկրտությանը։</legend>
+  <div class="choices">
+    <label class="choice"><input type="radio" name="attendance" value="yes" required>Այո, սիրով կմասնակցեմ</label>
+    <label class="choice"><input type="radio" name="attendance" value="no">Ցավոք, չեմ կարող</label>
+  </div>
+</fieldset>
+<div class="field" id="guest-count-field" hidden>
+  <label for="guest-count">Քանի՞ հոգով եք գալու (ներառյալ Ձեզ)։</label>
+  <input id="guest-count" name="guestCount" type="number" inputmode="numeric" min="1" max="2147483647" step="1" disabled>
+</div>
+<button class="submit" type="submit" disabled>Ուղարկել պատասխանը</button>
+<p class="note" id="rsvp-status" role="status"></p>
+<noscript><p class="note">Պատասխանը ուղարկելու համար միացրեք JavaScript-ը։</p></noscript>
+</form>
+</main>
+<script>
+const form = document.getElementById('rsvp-form');
+const fullName = document.getElementById('full-name');
+const guestCount = document.getElementById('guest-count');
+const guestCountField = document.getElementById('guest-count-field');
+const submitButton = form.querySelector('button');
+const statusMessage = document.getElementById('rsvp-status');
+
+function updateGuestCount() {
+  const attending = form.elements.attendance.value === 'yes';
+  guestCountField.hidden = !attending;
+  guestCount.disabled = !attending;
+  guestCount.required = attending;
+  if (!attending) guestCount.value = '';
+}
+
+form.addEventListener('change', event => {
+  if (event.target.name === 'attendance') updateGuestCount();
+});
+
+form.addEventListener('invalid', event => {
+  if (event.target === fullName) statusMessage.textContent = 'Խնդրում ենք գրել Ձեր անունը և ազգանունը։';
+  else if (event.target === guestCount) statusMessage.textContent = 'Խնդրում ենք նշել հյուրերի քանակը՝ 1-ից սկսած ամբողջ թվով։';
+  else statusMessage.textContent = 'Խնդրում ենք նշել՝ կմասնակցե՞ք մկրտությանը։';
+}, true);
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submitButton.disabled) return;
+  const name = fullName.value.trim();
+  if (!name) {
+    statusMessage.textContent = 'Խնդրում ենք գրել Ձեր անունը և ազգանունը։';
+    fullName.focus();
+    return;
+  }
+
+  const attendance = form.elements.attendance.value;
+  const payload = { fullName: name, attendance };
+  if (attendance === 'yes') payload.guestCount = guestCount.valueAsNumber;
+
+  submitButton.disabled = true;
+  statusMessage.textContent = 'Պատասխանն ուղարկվում է…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok || (await response.json()).saved !== true) throw new Error();
+    form.reset();
+    updateGuestCount();
+    statusMessage.textContent = 'Շնորհակալություն։ Ձեր պատասխանը պահպանված է։';
+    setTimeout(() => parent.postMessage({type:'mari-show-closing'}, '*'), 700);
+  } catch {
+    statusMessage.textContent = 'Չհաջողվեց ուղարկել պատասխանը։ Խնդրում ենք կրկին փորձել։';
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+updateGuestCount();
+submitButton.disabled = false;
+new ResizeObserver(() => {
+  parent.postMessage({ type: 'mari-frame-height', id: 'rsvp', height: document.body.offsetHeight }, location.origin);
+}).observe(document.body);
+</script>
+</body>
+</html>

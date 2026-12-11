@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Հյուրերի պատասխանները</title>
+<style>
+:root{color-scheme:light;--ink:#493f32;--sand:#b9a17c;--paper:#fbf8ef;--line:#e6dece}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans Armenian",sans-serif;padding:24px 14px}main{max-width:850px;margin:0 auto}h1{font-size:clamp(24px,5vw,34px);font-weight:600;margin:10px 0 8px}.sub{color:#786d5d;margin:0 0 20px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.stat{background:#fffdf8;border:1px solid var(--line);padding:14px 18px;min-width:120px;flex:1}.stat b{display:block;font-size:25px;margin-top:5px}.actions{display:flex;gap:10px;align-items:center;margin:14px 0}.btn{border:1px solid var(--sand);background:var(--sand);color:white;padding:10px 16px;font-size:15px;cursor:pointer}.status{font-size:14px;color:#786d5d}table{width:100%;border-collapse:collapse;background:#fffdf8;border:1px solid var(--line)}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eee6d7;font-weight:600}td{overflow-wrap:anywhere}.empty{padding:24px;text-align:center;color:#786d5d;background:#fffdf8}@media(max-width:560px){body{padding:16px 8px}th,td{padding:9px 6px;font-size:13px}.stats .stat{min-width:95px}}
+</style></head>
+<body><main>
+<h1>Հյուրերի պատասխանները</h1><p class="sub">Հաճախորդի անձնական էջ</p>
+<div class="stats"><div class="stat">Ընդհանուր պատասխաններ<b id="total">—</b></div><div class="stat">Մասնակցելու են<b id="yes">—</b></div><div class="stat">Հյուրերի ընդհանուր քանակը<b id="guests">—</b></div></div>
+<div class="actions"><button class="btn" id="refresh">Թարմացնել</button><span class="status" id="status">Բեռնվում է…</span></div>
+<div id="table-wrap"></div>
+</main><script>
+const key=new URLSearchParams(location.search).get('key');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){const status=document.getElementById('status');status.textContent='Բեռնվում է…';try{const r=await fetch('/api/customer-responses?key='+encodeURIComponent(key||''),{cache:'no-store'});if(r.status===401)throw Error('Այս էջի հասանելիության բանալին սխալ է։');if(!r.ok)throw Error('Տվյալները չհաջողվեց բեռնել։');const data=await r.json();const rows=data.responses||[];document.getElementById('total').textContent=rows.length;document.getElementById('yes').textContent=rows.filter(x=>x.attending).length;document.getElementById('guests').textContent=rows.reduce((n,x)=>n+(x.attending?Number(x.guestCount||0):0),0);if(!rows.length){document.getElementById('table-wrap').innerHTML='<div class="empty">Դեռ պատասխաններ չկան։</div>';}else{document.getElementById('table-wrap').innerHTML='<table><thead><tr><th>Անուն</th><th>Պատասխան</th><th>Հյուրերի քանակ</th><th>Ուղարկվել է</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+(x.attending?'Այո, կմասնակցի':'Չի կարող մասնակցել')+'</td><td>'+(x.attending?esc(x.guestCount):'—')+'</td><td>'+esc(x.submittedAt?new Date(x.submittedAt).toLocaleString('hy-AM'):'—')+'</td></tr>').join('')+'</tbody></table>';}status.textContent='Թարմացվել է՝ '+new Date().toLocaleTimeString('hy-AM');}catch(e){status.textContent=e.message;}}
+document.getElementById('refresh').addEventListener('click',load);load();
+</script></body></html>

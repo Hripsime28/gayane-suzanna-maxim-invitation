@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp -R index.html opening cover intro calendar schedule details photos rsvp closing responses dist/"
+  publish = "dist"
