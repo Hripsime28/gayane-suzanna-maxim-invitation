@@ -11,7 +11,7 @@ export default async function server(request: Request) {
   const pathname = new URL(request.url).pathname;
 
   if (pathname === '/api/customer-responses') {
-    if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+    if (request.method !== 'GET' && request.method !== 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'GET, DELETE' } });
     const accessKey = process.env.CUSTOMER_RESPONSES_KEY;
     if (!accessKey || new URL(request.url).searchParams.get('key') !== accessKey) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -19,6 +19,10 @@ export default async function server(request: Request) {
     try {
       const blobs = store();
       const { blobs: entries } = await blobs.list({ prefix: 'rsvp/' });
+      if (request.method === 'DELETE') {
+        await Promise.all(entries.map(entry => blobs.delete(entry.key)));
+        return Response.json({ cleared: true, deleted: entries.length });
+      }
       const rows = await Promise.all(entries.map(entry =>
         blobs.get(entry.key, { type: 'json', consistency: 'strong' })
       ));

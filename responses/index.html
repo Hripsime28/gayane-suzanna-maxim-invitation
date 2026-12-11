@@ -9,11 +9,23 @@
 <body><main>
 <h1>Հյուրերի պատասխանները</h1><p class="sub">Հաճախորդի անձնական էջ</p>
 <div class="stats"><div class="stat">Ընդհանուր պատասխաններ<b id="total">—</b></div><div class="stat">Մասնակցելու են<b id="yes">—</b></div><div class="stat">Հյուրերի ընդհանուր քանակը<b id="guests">—</b></div></div>
-<div class="actions"><button class="btn" id="refresh">Թարմացնել</button><span class="status" id="status">Բեռնվում է…</span></div>
+<div class="actions"><button class="btn" id="refresh">Թարմացնել</button><button class="btn" id="clear" style="background:#8b4b45;border-color:#8b4b45">Մաքրել բոլոր փորձնական պատասխանները</button><span class="status" id="status">Բեռնվում է…</span></div>
 <div id="table-wrap"></div>
 </main><script>
 const key=new URLSearchParams(location.search).get('key');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){const status=document.getElementById('status');status.textContent='Բեռնվում է…';try{const r=await fetch('/api/customer-responses?key='+encodeURIComponent(key||''),{cache:'no-store'});if(r.status===401)throw Error('Այս էջի հասանելիության բանալին սխալ է։');if(!r.ok)throw Error('Տվյալները չհաջողվեց բեռնել։');const data=await r.json();const rows=data.responses||[];document.getElementById('total').textContent=rows.length;document.getElementById('yes').textContent=rows.filter(x=>x.attending).length;document.getElementById('guests').textContent=rows.reduce((n,x)=>n+(x.attending?Number(x.guestCount||0):0),0);if(!rows.length){document.getElementById('table-wrap').innerHTML='<div class="empty">Դեռ պատասխաններ չկան։</div>';}else{document.getElementById('table-wrap').innerHTML='<table><thead><tr><th>Անուն</th><th>Պատասխան</th><th>Հյուրերի քանակ</th><th>Ուղարկվել է</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.fullName)+'</td><td>'+(x.attending?'Այո, կմասնակցի':'Չի կարող մասնակցել')+'</td><td>'+(x.attending?esc(x.guestCount):'—')+'</td><td>'+esc(x.submittedAt?new Date(x.submittedAt).toLocaleString('hy-AM'):'—')+'</td></tr>').join('')+'</tbody></table>';}status.textContent='Թարմացվել է՝ '+new Date().toLocaleTimeString('hy-AM');}catch(e){status.textContent=e.message;}}
-document.getElementById('refresh').addEventListener('click',load);load();
+document.getElementById('refresh').addEventListener('click',load);
+document.getElementById('clear').addEventListener('click',async()=>{
+  if(!key){document.getElementById('status').textContent='Մուտքի բանալին բացակայում է։';return;}
+  if(!confirm('Համոզվա՞ծ եք, որ ցանկանում եք ջնջել այս հրավիրատոմսի ԲՈԼՈՐ պատասխանները։ Այս գործողությունը հետ բերել հնարավոր չէ։'))return;
+  const status=document.getElementById('status');status.textContent='Մաքրվում է…';
+  try{
+    const r=await fetch('/api/customer-responses?key='+encodeURIComponent(key),{method:'DELETE',cache:'no-store'});
+    if(r.status===401)throw Error('Մուտքի բանալին սխալ է։');
+    if(!r.ok)throw Error('Պատասխանները չհաջողվեց մաքրել։');
+    const data=await r.json();status.textContent='Մաքրվեց '+data.deleted+' պատասխան։';await load();
+  }catch(e){status.textContent=e.message;}
+});
+load();
 </script></body></html>
