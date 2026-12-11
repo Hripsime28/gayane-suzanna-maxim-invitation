@@ -13,7 +13,10 @@
 @keyframes scatter{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.35)}8%{opacity:1}52%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.heart-stage.scatter .piece{animation-duration:1.2s}}
 .hint{margin:16px 0 0;color:#b8a17d;font-size:clamp(15px,4vw,19px);letter-spacing:.04em;opacity:.95;transition:opacity .35s,transform .35s}.opening.opened .hint{opacity:0;transform:translateY(-8px)}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap');
 </style>
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.google.com">
 </head>
 <body>
 <main class="opening">
@@ -23,7 +26,7 @@
 </div>
 <p class="hint" id="hint">Սեղմեք այստեղ</p>
 </main>
-<div id="music-player" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px;top:-9999px"></div>
+<div id="music-player" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px;top:-9999px"><iframe id="music-frame" width="1" height="1" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?enablejsapi=1&autoplay=0&controls=0&playsinline=1&loop=1&playlist=SpJLtQmIv4o"></iframe></div>
 
 <script>
 const stage=document.getElementById('heartStage');
@@ -43,10 +46,9 @@ for(let i=0;i<blooms.length;i++){
 let musicStarted=false;
 function startPiano(){
  if(musicStarted)return;musicStarted=true;
- const frame=document.createElement('iframe');
- frame.width='1';frame.height='1';frame.allow='autoplay; encrypted-media';
- frame.src='https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?autoplay=1&loop=1&playlist=SpJLtQmIv4o&controls=0&playsinline=1';
- document.getElementById('music-player').appendChild(frame);
+ const frame=document.getElementById('music-frame');
+ // The player is loaded before the tap; play is requested synchronously from the heart click.
+ frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');
 }
 function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'invite-open-next'},'*'),4200);}
 stage.addEventListener('click',openInvite);
