@@ -6,7 +6,7 @@
 Պարտադիր կարգավորում
 Netlify → Project configuration → Environment variables բաժնում ավելացրեք.
 Variable name: CUSTOMER_RESPONSES_KEY
-Value: վերցրեք գաղտնի բանալին ChatGPT-ի զրույցից։
+Value: օգտագործեք այս զրույցում ավելի վաղ տրամադրված նույն գաղտնի բանալին։
 
 Այս արժեքը գաղտնի պահեք և մի տեղադրեք GitHub-ում։ Ավելացնելուց հետո կատարեք նոր deploy։
 
