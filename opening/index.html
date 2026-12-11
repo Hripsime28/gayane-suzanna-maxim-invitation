@@ -48,11 +48,11 @@ function startPiano(){
  frame.src='https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?autoplay=1&loop=1&playlist=SpJLtQmIv4o&controls=0&playsinline=1';
  document.getElementById('music-player').appendChild(frame);
 }
-function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'mari-open-next'},'*'),4200);}
+function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'invite-open-next'},'*'),4200);}
 stage.addEventListener('click',openInvite);
 stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInvite();}});
 
 </script>
-<script>(function(){function send(){parent.postMessage({type:"mari-frame-height",id:"opening",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
+<script>(function(){function send(){parent.postMessage({type:"invite-frame-height",id:"opening",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
 </body>
 </html>

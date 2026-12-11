@@ -1,0 +1,13 @@
+Գայանե, Սյուզաննա և Մաքսիմ — հրավիրատոմս
+
+Տվյալների պահպանում
+Այս տարբերակը Netlify Database չի ստեղծում։ RSVP պատասխանները պահվում են այս Netlify կայքին պատկանող առանձին Netlify Blobs պահոցում՝ gayane-suzanna-maxim-rsvp անունով։ Այն մեկ այլ Netlify կայքի պահոցը չի օգտագործում։
+
+Պարտադիր կարգավորում
+Netlify → Project configuration → Environment variables բաժնում ավելացրեք.
+Variable name: CUSTOMER_RESPONSES_KEY
+Value: վերցրեք գաղտնի բանալին ChatGPT-ի զրույցից։
+
+Այս արժեքը գաղտնի պահեք և մի տեղադրեք GitHub-ում։ Ավելացնելուց հետո կատարեք նոր deploy։
+
+Հաճախորդի պատասխանների էջը՝ /responses/?key= (այստեղ ավելացրեք նույն գաղտնի բանալին)։

@@ -51,5 +51,5 @@ h1{font-size:clamp(1.8rem,7vw,3.2rem);font-weight:600;text-align:center;color:#b
  update();setInterval(update,1000);
 })();
 </script>
-<script>(function(){function send(){parent.postMessage({type:"mari-frame-height",id:"calendar",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
+<script>(function(){function send(){parent.postMessage({type:"invite-frame-height",id:"calendar",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
 </body></html>

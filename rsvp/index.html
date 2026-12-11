@@ -110,7 +110,7 @@ form.addEventListener('submit', async event => {
     form.reset();
     updateGuestCount();
     statusMessage.textContent = 'Շնորհակալություն։ Ձեր պատասխանը պահպանված է։';
-    setTimeout(() => parent.postMessage({type:'mari-show-closing'}, '*'), 700);
+    setTimeout(() => parent.postMessage({type:'invite-show-closing'}, '*'), 700);
   } catch {
     statusMessage.textContent = 'Չհաջողվեց ուղարկել պատասխանը։ Խնդրում ենք կրկին փորձել։';
   } finally {
@@ -121,7 +121,7 @@ form.addEventListener('submit', async event => {
 updateGuestCount();
 submitButton.disabled = false;
 new ResizeObserver(() => {
-  parent.postMessage({ type: 'mari-frame-height', id: 'rsvp', height: document.body.offsetHeight }, location.origin);
+  parent.postMessage({ type: 'invite-frame-height', id: 'rsvp', height: document.body.offsetHeight }, location.origin);
 }).observe(document.body);
 </script>
 </body>

@@ -38,6 +38,6 @@ h1{font-size:clamp(1.9rem,7vw,3.1rem);font-weight:600;line-height:1.3;margin:0;c
 
 </main>
 <script>const gallery=document.querySelector(".gallery");if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)gallery.classList.add("is-active");});},{threshold:.12});observer.observe(gallery);}else{gallery.classList.add("is-active");}</script>
-<script>(function(){function send(){parent.postMessage({type:"mari-frame-height",id:"photos",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
+<script>(function(){function send(){parent.postMessage({type:"invite-frame-height",id:"photos",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},"*")}window.addEventListener("load",send);new ResizeObserver(send).observe(document.documentElement);setTimeout(send,300);setTimeout(send,1000);})();</script>
 </body>
 </html>
