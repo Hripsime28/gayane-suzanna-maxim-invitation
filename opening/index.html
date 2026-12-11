@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Մկրտության հրավիրատոմս</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Georgia,'Noto Serif Armenian','Sylfaen',serif;color:#b8a17d}.opening{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(32px,8vh,80px) 22px 48px;text-align:center}.heart-stage{position:relative;width:min(74vw,420px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;isolation:isolate}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Georgia,'Noto Serif Armenian','Sylfaen',serif;color:#b8a17d}.opening{min-height:100svh;min-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;text-align:center;overflow:hidden}.heart-stage{position:relative;width:min(74vw,420px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;isolation:isolate}
 .heart{display:block;width:100%;height:100%;object-fit:contain;transition:opacity .2s}
 .pieces{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);pointer-events:none}
 .piece{position:absolute;left:50%;top:50%;display:block;width:var(--size,clamp(48px,13vw,92px));height:var(--size,clamp(48px,13vw,92px));object-fit:contain;opacity:0;transform-origin:center;filter:drop-shadow(0 4px 8px #8c745328);will-change:transform,opacity;z-index:2}
@@ -13,10 +13,7 @@
 @keyframes scatter{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.35)}8%{opacity:1}52%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.heart-stage.scatter .piece{animation-duration:1.2s}}
 .hint{margin:16px 0 0;color:#b8a17d;font-size:clamp(15px,4vw,19px);letter-spacing:.04em;opacity:.95;transition:opacity .35s,transform .35s}.opening.opened .hint{opacity:0;transform:translateY(-8px)}
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap');
 </style>
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="preconnect" href="https://www.google.com">
 </head>
 <body>
 <main class="opening">
@@ -26,10 +23,7 @@
 </div>
 <p class="hint" id="hint">Սեղմեք այստեղ</p>
 </main>
-<!-- Official YouTube playback; initialized before the heart is clicked. -->
-<div id="music-player" aria-hidden="true" style="position:fixed;width:1px;height:1px;overflow:hidden;left:-10px;bottom:0;opacity:.001;pointer-events:none">
- <iframe id="yt-music" width="1" height="1" title="Երաժշտություն" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?enablejsapi=1&playsinline=1&controls=0&rel=0&start=3" ></iframe>
-</div>
+<div id="music-player" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px;top:-9999px"></div>
 
 <script>
 const stage=document.getElementById('heartStage');
@@ -47,23 +41,13 @@ for(let i=0;i<blooms.length;i++){
  pieces.appendChild(piece);
 }
 let musicStarted=false;
-const ytFrame=document.getElementById('yt-music');
-let ytReady=false;
-ytFrame.addEventListener('load',()=>{ytReady=true;});
 function startPiano(){
- if(musicStarted)return;
- // Send playback commands directly from the user's heart-click gesture.
- // YouTube's start=3 parameter skips the silent opening three seconds.
- if(ytReady){
-   ytFrame.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[3,true]}),'https://www.youtube-nocookie.com');
-   ytFrame.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'https://www.youtube-nocookie.com');
-   ytFrame.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'https://www.youtube-nocookie.com');
-   musicStarted=true;
- } else {
-   // Fallback: initiate the player with autoplay from the same click gesture.
-   ytFrame.src='https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?autoplay=1&playsinline=1&controls=0&rel=0&start=3';
-   musicStarted=true;
- }
+ if(musicStarted)return;musicStarted=true;
+ const audio=new Audio('assets/invitation-music.mp3');
+ audio.preload='auto';audio.currentTime=0;
+ const playPromise=audio.play();
+ if(playPromise&&playPromise.catch)playPromise.catch(()=>{});
+ document.getElementById('music-player').appendChild(audio);
 }
 function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'invite-open-next'},'*'),4200);}
 stage.addEventListener('click',openInvite);

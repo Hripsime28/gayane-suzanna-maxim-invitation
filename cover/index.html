@@ -4,17 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Գայանեի, Սյուզաննայի և Մաքսիմի մկրտության հրավիրատոմս</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;background:#eaf0fa;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cover{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}
-.photo{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:perspective(1100px) translateZ(-180px) scale(.88) rotateY(-7deg);filter:blur(5px);transition:opacity 1.5s ease,transform 1.7s cubic-bezier(.2,.75,.2,1),filter 1.5s ease}
-.copy{position:absolute;top:clamp(5%,7vh,10%);left:5%;right:5%;text-align:center;color:#77634e;opacity:0;transform:translateY(10px);transition:opacity 1.3s ease .5s,transform 1.3s ease .5s;text-shadow:0 1px 8px #ffffff80}
-.copy h1{font-family:'Noto Serif Armenian',Georgia,'Sylfaen',serif;font-size:clamp(1.45rem,5.8vw,2.8rem);font-weight:600;font-style:italic;letter-spacing:.025em;line-height:1.4;margin:0 0 10px}
+.cover{position:relative;width:100%;height:100%;min-height:100svh;display:flex;align-items:center;justify-content:center;background:#eaf0fa;overflow:hidden}
+.photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transform:perspective(1100px) translateZ(-180px) scale(.88) rotateY(-7deg);filter:blur(5px);transition:opacity 1.5s ease,transform 1.7s cubic-bezier(.2,.75,.2,1),filter 1.5s ease}
+.copy{position:absolute;top:50%;left:5%;right:5%;text-align:center;transform:translateY(calc(10px - 50%));color:#77634e;opacity:0;transform:translateY(10px);transition:opacity 1.3s ease .5s,transform 1.3s ease .5s;text-shadow:0 1px 8px #ffffff80}
+.copy h1{font-family:Georgia,'Noto Serif Armenian','DejaVu Serif',serif;font-size:clamp(1.35rem,5.5vw,2.6rem);font-weight:500;line-height:1.35;margin:0 0 10px}
 .copy p{font-family:Georgia,'Noto Serif Armenian','DejaVu Serif',serif;font-size:clamp(1.15rem,4.4vw,2rem);margin:0;letter-spacing:.08em}
 body.reveal .photo{opacity:1;transform:perspective(1100px) translateZ(0) scale(1) rotateY(0);filter:blur(0)}
-body.reveal .copy{opacity:1;transform:translateY(0)}
+body.reveal .copy{opacity:1;transform:translateY(-50%)}
 @media(prefers-reduced-motion:reduce){.photo,.copy{transition:none}}
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap');
 </style>
 </head>
 <body><main class="cover"><img class="photo" src="family-cover.jpg" alt="Գայանեն, Սյուզաննան և Մաքսիմը՝ մայրիկի հետ"><div class="copy"><h1>Գայանե • Սյուզաննա • Մաքսիմ</h1><p>09.01.2027</p></div></main>
