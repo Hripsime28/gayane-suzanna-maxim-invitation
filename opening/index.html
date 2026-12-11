@@ -26,7 +26,9 @@
 </div>
 <p class="hint" id="hint">Սեղմեք այստեղ</p>
 </main>
-<div id="music-player" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;left:-9999px;top:-9999px"><iframe id="music-frame" width="1" height="1" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/SpJLtQmIv4o?enablejsapi=1&autoplay=0&controls=0&playsinline=1&loop=1&playlist=SpJLtQmIv4o"></iframe></div>
+<audio id="music-audio" preload="auto" loop playsinline>
+  <source src="assets/gentle-piano.wav" type="audio/wav">
+</audio>
 
 <script>
 const stage=document.getElementById('heartStage');
@@ -45,10 +47,13 @@ for(let i=0;i<blooms.length;i++){
 }
 let musicStarted=false;
 function startPiano(){
- if(musicStarted)return;musicStarted=true;
- const frame=document.getElementById('music-frame');
- // The player is loaded before the tap; play is requested synchronously from the heart click.
- frame.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');
+ if(musicStarted)return;
+ const audio=document.getElementById('music-audio');
+ // Start the locally bundled audio directly inside the user's heart-click gesture.
+ const playPromise=audio.play();
+ if(playPromise && typeof playPromise.then==='function'){
+   playPromise.then(()=>{musicStarted=true;}).catch(()=>{musicStarted=false;});
+ } else { musicStarted=true; }
 }
 function openInvite(){if(stage.classList.contains('scatter'))return;startPiano();document.querySelector('.opening').classList.add('opened');stage.classList.add('scatter');setTimeout(()=>parent.postMessage({type:'invite-open-next'},'*'),4200);}
 stage.addEventListener('click',openInvite);
